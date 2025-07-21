@@ -1,0 +1,19 @@
+package com.example.bookMyMovie.Book_My_Movie.Theater.Service;
+
+import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.TheaterDto;
+import com.example.bookMyMovie.Book_My_Movie.Theater.Model.TheaterEntity;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+public interface TheaterService {
+
+    public TheaterEntity createTheTheater(TheaterDto theater);
+
+    public List<TheaterEntity> findByName(String name);
+
+    public List<TheaterEntity> findByLocation(String location);
+
+    public TheaterEntity findTheTheaterByLocation(String name, String location);
+}
