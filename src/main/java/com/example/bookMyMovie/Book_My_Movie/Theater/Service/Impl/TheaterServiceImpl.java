@@ -3,6 +3,7 @@ package com.example.bookMyMovie.Book_My_Movie.Theater.Service.Impl;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Convetor.TheaterRequestConvertor;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.ScreenDto;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.TheaterDto;
+import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.TheaterScreenCompoDto;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Model.TheaterEntity;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Repo.TheaterRepo;
 import com.example.bookMyMovie.Book_My_Movie.Theater.RestTemplate.ScreenRestTemplate;
@@ -11,6 +12,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class TheaterServiceImpl implements TheaterService {
@@ -52,5 +54,21 @@ public class TheaterServiceImpl implements TheaterService {
     @Override
     public TheaterEntity findTheTheaterByLocation(String name, String location) {
         return theaterRepo.findByTheaterNameAndLocation(name,location);
+    }
+
+    @Override
+    public TheaterScreenCompoDto findScreenForMovies(Long movieID,Long theaterId) {
+        TheaterScreenCompoDto theaterScreenCompoDto = new TheaterScreenCompoDto();
+        List<ScreenDto> screenList = screenRestTemplate.retrieveScreenForMovie(movieID,theaterId);
+
+        Optional<TheaterEntity> theater = theaterRepo.findById(theaterId);
+        theaterScreenCompoDto.setTheaterDto(theater);
+        theaterScreenCompoDto.setScreenDtoList(screenList);
+        return theaterScreenCompoDto;
+    }
+
+    @Override
+    public List<TheaterEntity>TheaterList() {
+        return theaterRepo.findAll();
     }
 }

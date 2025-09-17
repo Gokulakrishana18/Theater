@@ -1,6 +1,7 @@
 package com.example.bookMyMovie.Book_My_Movie.Theater.Service;
 
 import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.TheaterDto;
+import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.TheaterScreenCompoDto;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Model.TheaterEntity;
 import org.springframework.stereotype.Service;
 
@@ -16,4 +17,8 @@ public interface TheaterService {
     public List<TheaterEntity> findByLocation(String location);
 
     public TheaterEntity findTheTheaterByLocation(String name, String location);
+
+    public TheaterScreenCompoDto findScreenForMovies(Long movieID,Long id);
+
+    public List<TheaterEntity> TheaterList();
 }

@@ -6,6 +6,8 @@ import lombok.Data;
 @Data
 @AllArgsConstructor
 public class ScreenDto {
+    private Long id;
+
     private String screenNumber;
 
     private int seatCount;
