@@ -2,6 +2,7 @@ package com.example.bookMyMovie.Book_My_Movie.Theater.RestTemplate;
 
 
 import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.ScreenDto;
+import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.ShowTimeResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpMethod;
@@ -47,6 +48,19 @@ public class ScreenRestTemplate {
         return response.getBody();
     }
 
-}
+    public List<ShowTimeResponse> retrieveTheaterByMovieId(Long movieId){
+        String url = SCREEN_SERVICE_URL +  "/movie/" + movieId; // Adjust according to your endpoint
+
+        ResponseEntity<List<ShowTimeResponse>> response = restTemplate.exchange(
+                url,
+                HttpMethod.GET,
+                null,
+                new ParameterizedTypeReference<List<ShowTimeResponse>>() {}
+        );
+
+        return response.getBody();
+    }
+    }
+
 
 

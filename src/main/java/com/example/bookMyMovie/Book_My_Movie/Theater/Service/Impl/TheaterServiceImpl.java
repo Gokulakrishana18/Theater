@@ -1,9 +1,7 @@
 package com.example.bookMyMovie.Book_My_Movie.Theater.Service.Impl;
 
 import com.example.bookMyMovie.Book_My_Movie.Theater.Convetor.TheaterRequestConvertor;
-import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.ScreenDto;
-import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.TheaterDto;
-import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.TheaterScreenCompoDto;
+import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.*;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Model.TheaterEntity;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Repo.TheaterRepo;
 import com.example.bookMyMovie.Book_My_Movie.Theater.RestTemplate.ScreenRestTemplate;
@@ -11,8 +9,8 @@ import com.example.bookMyMovie.Book_My_Movie.Theater.Service.TheaterService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 public class TheaterServiceImpl implements TheaterService {
@@ -24,20 +22,22 @@ public class TheaterServiceImpl implements TheaterService {
     @Autowired
     private ScreenRestTemplate screenRestTemplate;
 
-    public TheaterServiceImpl(TheaterRepo theaterRepo,TheaterRequestConvertor theaterRequestConvertor){
-        this.theaterRepo=theaterRepo;
+    public TheaterServiceImpl(TheaterRepo theaterRepo, TheaterRequestConvertor theaterRequestConvertor) {
+        this.theaterRepo = theaterRepo;
         this.theaterRequestConvertor = theaterRequestConvertor;
     }
+
     @Override
     public TheaterEntity createTheTheater(TheaterDto theater) {
-      TheaterEntity theaterEntityDetails = theaterRequestConvertor.convertorTheaterDtoToTheater(theater);
+        TheaterEntity theaterEntityDetails = theaterRequestConvertor.convertorTheaterDtoToTheater(theater);
         TheaterEntity afterSaveTheaterEntity = theaterRepo.save(theaterEntityDetails);
-         Long theaterId = afterSaveTheaterEntity.getId();
-             if (theater.getScreenDto() != null && !theater.getScreenDto().isEmpty()) {
-                 List<ScreenDto> screenList = theater.getScreenDto();;
-                 screenList.forEach(screen-> screen.setTheatreId(theaterId));
-             screenRestTemplate.saveTheScreenValue(theater.getScreenDto());
-         }
+        Long theaterId = afterSaveTheaterEntity.getId();
+        if (theater.getScreenDto() != null && !theater.getScreenDto().isEmpty()) {
+            List<ScreenDto> screenList = theater.getScreenDto();
+            ;
+            screenList.forEach(screen -> screen.setTheatreId(theaterId));
+            screenRestTemplate.saveTheScreenValue(theater.getScreenDto());
+        }
         return afterSaveTheaterEntity;
     }
 
@@ -53,13 +53,13 @@ public class TheaterServiceImpl implements TheaterService {
 
     @Override
     public TheaterEntity findTheTheaterByLocation(String name, String location) {
-        return theaterRepo.findByTheaterNameAndLocation(name,location);
+        return theaterRepo.findByTheaterNameAndLocation(name, location);
     }
 
     @Override
-    public TheaterScreenCompoDto findScreenForMovies(Long movieID,Long theaterId) {
+    public TheaterScreenCompoDto findScreenForMovies(Long movieID, Long theaterId) {
         TheaterScreenCompoDto theaterScreenCompoDto = new TheaterScreenCompoDto();
-        List<ScreenDto> screenList = screenRestTemplate.retrieveScreenForMovie(movieID,theaterId);
+        List<ScreenDto> screenList = screenRestTemplate.retrieveScreenForMovie(movieID, theaterId);
 
         Optional<TheaterEntity> theater = theaterRepo.findById(theaterId);
         theaterScreenCompoDto.setTheaterDto(theater);
@@ -68,7 +68,33 @@ public class TheaterServiceImpl implements TheaterService {
     }
 
     @Override
-    public List<TheaterEntity>TheaterList() {
+    public List<TheaterEntity> TheaterList() {
         return theaterRepo.findAll();
     }
+
+    @Override
+    public List<TheaterShowTimeResponse> findTheaterByMovie(Long movieId) {
+        List<ShowTimeResponse> showTimeList = screenRestTemplate.retrieveTheaterByMovieId(movieId);
+
+        // Group shows by theaterId
+        Map<Long, List<ShowTimeResponse>> showsByTheater = showTimeList.stream()
+                .collect(Collectors.groupingBy(ShowTimeResponse::getTheaterId));
+
+        // Fetch all theaters at once
+        List<Long> theaterIds = new ArrayList<>(showsByTheater.keySet());
+        List<TheaterEntity> theaters = theaterRepo.findAllById(theaterIds);
+
+        // Build final response
+        List<TheaterShowTimeResponse> result = new ArrayList<>();
+        for (TheaterEntity theater : theaters) {
+            TheaterShowTimeResponse response = new TheaterShowTimeResponse();
+            response.setTheater(theater);
+            response.setShows(showsByTheater.get(theater.getId())); // List instead of single
+            result.add(response);
+        }
+
+        return result;
+    }
+
+
 }
