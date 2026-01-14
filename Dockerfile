@@ -1,5 +1,7 @@
 # Step 1: Use a lightweight JDK image
-FROM openjdk:17-jdk-slim
+#FROM openjdk:17-jdk-slim
+FROM eclipse-temurin:17-jdk-jammy
+
 
 # Step 2: Set a working directory inside the container
 # Set working directory
