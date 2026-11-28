@@ -21,9 +21,11 @@ public class ScreenRestTemplate {
     @Autowired
     private RestTemplate restTemplate;
 
-    private static final String SCREEN_SERVICE_BASE_URL = "http://api-gateway:9090/screen/ListOfScreen";
+    //private static final String SCREEN_SERVICE_BASE_URL = "http://localhost:8082/screen/ListOfScreen";
+    private static final String SCREEN_SERVICE_BASE_URL = "http://localhost:8082/api/screens/internal";
 
-    private static final String SCREEN_SERVICE_URL = "http://api-gateway:9090/screen";
+    //private static final String SCREEN_SERVICE_URL = "http://SCREEN-SERVICE:8082/public/screens/movie/";
+    private static final String SCREEN_SERVICE_URL = "http://localhost:8082/public/screens/movie/";
 
     public void saveTheScreenValue(List<ScreenDto> screenList) {
             ResponseEntity<String> response = restTemplate.postForEntity(
@@ -51,7 +53,7 @@ public class ScreenRestTemplate {
     }
 
     public ScreenResponse retrieveTheaterByMovieId(Long movieId){
-        String url = SCREEN_SERVICE_URL +  "/movie/" + movieId;
+        String url = SCREEN_SERVICE_URL + movieId;
         log.info("url:{}",url);
         ResponseEntity<ScreenResponse> response = restTemplate.exchange(
                 url,

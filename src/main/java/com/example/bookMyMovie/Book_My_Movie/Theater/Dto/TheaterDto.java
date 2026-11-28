@@ -23,5 +23,7 @@ public class TheaterDto {
 
     private String address;
 
+    private OwnerDetailsDto ownerDetails;
+
     private boolean isActive = true;
 }

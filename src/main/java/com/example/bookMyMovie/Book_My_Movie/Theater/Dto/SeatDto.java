@@ -12,8 +12,3 @@ public class SeatDto {
     private List<SeatTypeDto> seatTypeDtoSet;
     private Long screenId;
 }
-@Data
-class  SeatTypeDto{
-    private String seatType;
-    private int numberOfRow;
-}

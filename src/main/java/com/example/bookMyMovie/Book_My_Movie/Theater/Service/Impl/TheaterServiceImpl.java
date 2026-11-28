@@ -5,7 +5,9 @@ import com.example.bookMyMovie.Book_My_Movie.Theater.Dto.*;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Model.TheaterEntity;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Repo.TheaterRepo;
 import com.example.bookMyMovie.Book_My_Movie.Theater.RestTemplate.ScreenRestTemplate;
+import com.example.bookMyMovie.Book_My_Movie.Theater.RestTemplate.UserServiceRestTemplate;
 import com.example.bookMyMovie.Book_My_Movie.Theater.Service.TheaterService;
+import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -21,24 +23,38 @@ public class TheaterServiceImpl implements TheaterService {
 
     private final TheaterRequestConvertor theaterRequestConvertor;
 
+    private final UserServiceRestTemplate userServiceRestTemplate;
+
     @Autowired
     private ScreenRestTemplate screenRestTemplate;
 
-    public TheaterServiceImpl(TheaterRepo theaterRepo, TheaterRequestConvertor theaterRequestConvertor) {
+    public TheaterServiceImpl(TheaterRepo theaterRepo, TheaterRequestConvertor theaterRequestConvertor, UserServiceRestTemplate userServiceRestTemplate) {
         this.theaterRepo = theaterRepo;
         this.theaterRequestConvertor = theaterRequestConvertor;
+        this.userServiceRestTemplate = userServiceRestTemplate ;
     }
 
     @Override
-    public TheaterEntity createTheTheater(TheaterDto theater) {
+    @Transactional
+    public TheaterEntity createTheTheater(TheaterDto theater, String token) {
         TheaterEntity theaterEntityDetails = theaterRequestConvertor.convertorTheaterDtoToTheater(theater);
         TheaterEntity afterSaveTheaterEntity = theaterRepo.save(theaterEntityDetails);
         Long theaterId = afterSaveTheaterEntity.getId();
-        if (theater.getScreenDto() != null && !theater.getScreenDto().isEmpty()) {
-            List<ScreenDto> screenList = theater.getScreenDto();
-            ;
-            screenList.forEach(screen -> screen.setTheatreId(theaterId));
-            screenRestTemplate.saveTheScreenValue(theater.getScreenDto());
+        try{
+                OwnerDetailsDto ownerDetailsDto = theater.getOwnerDetails();
+                if (ownerDetailsDto != null) {
+                    ownerDetailsDto.setTheaterId(theaterId);
+                    log.info("===Calling user service for create owner====");
+                    userServiceRestTemplate.createOwner(ownerDetailsDto,token);
+                }
+            if (theater.getScreenDto() != null && !theater.getScreenDto().isEmpty()) {
+                List<ScreenDto> screenList = theater.getScreenDto();
+                screenList.forEach(screen -> screen.setTheatreId(theaterId));
+                screenRestTemplate.saveTheScreenValue(theater.getScreenDto());
+            }
+        }catch (Exception ex){
+            throw new RuntimeException("Error creating theater : " + ex.getMessage());
+
         }
         return afterSaveTheaterEntity;
     }
@@ -99,6 +115,14 @@ public class TheaterServiceImpl implements TheaterService {
 
         return result;
     }
+
+    @Override
+    public List<TheaterEntity> getTheaterList(Long userId) {
+       List<Long> theaterIds = userServiceRestTemplate.fetchTheaterId(userId);
+       List<TheaterEntity> theaterEntityList = theaterRepo.findAllById(theaterIds);
+        return theaterEntityList;
+    }
+
 
 
 }

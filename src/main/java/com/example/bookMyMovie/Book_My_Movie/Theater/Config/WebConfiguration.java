@@ -4,10 +4,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-//@Configuration
+@Configuration
 public class WebConfiguration {
 
-   // @Bean
+   @Bean
     public WebMvcConfigurer corsConfigurer() {
         return new WebMvcConfigurer() {
             @Override
@@ -15,7 +15,8 @@ public class WebConfiguration {
                 registry.addMapping("/**")
                         .allowedOrigins(
                                 "http://localhost:5173",  // Vite default port
-                                "http://localhost:3000"   // fallback React port
+                                "http://localhost:3000",   // fallback React port
+                                "http://localhost:4200" //angular
                         )
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")

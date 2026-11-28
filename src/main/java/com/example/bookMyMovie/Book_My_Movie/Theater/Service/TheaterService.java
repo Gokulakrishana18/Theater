@@ -11,7 +11,7 @@ import java.util.List;
 @Service
 public interface TheaterService {
 
-    public TheaterEntity createTheTheater(TheaterDto theater);
+    public TheaterEntity createTheTheater(TheaterDto theater,String token);
 
     public List<TheaterEntity> findByName(String name);
 
@@ -24,4 +24,6 @@ public interface TheaterService {
     public List<TheaterEntity> TheaterList();
 
     public List<TheaterShowTimeResponse> findTheaterByMovie(Long movieId);
+
+    public List<TheaterEntity> getTheaterList(Long userId);
 }

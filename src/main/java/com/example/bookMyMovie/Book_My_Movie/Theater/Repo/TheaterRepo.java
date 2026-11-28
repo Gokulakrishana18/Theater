@@ -7,7 +7,8 @@ import org.springframework.stereotype.Repository;
 import java.util.List;
 
 @Repository
-public interface TheaterRepo extends JpaRepository<TheaterEntity,Long> {
+public interface
+TheaterRepo extends JpaRepository<TheaterEntity,Long> {
 
     List<TheaterEntity> findByTheaterName(String name);
 
